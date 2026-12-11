@@ -2,7 +2,7 @@ kcp_version: "0.26"
 project: Whydah
 description: "Whydah SSO and IAM Solution ======"
 version: "0.1.0"
-updated: "2026-06-20"
+updated: "2026-12-11"
 not_for: []
 temporal:
   valid_from: "2026-03-19"
@@ -25,9 +25,76 @@ units:
   intent: "Whydah"
   scope: global
   audience: [human, agent]
-  validated: "2026-03-15"
+  validated: "2026-12-11"
   hints:
-    token_estimate: 400
+    token_estimate: 650
+
+# The procedural plane (KCP §4.3a): this repo's 5 topic-specific skills,
+# all under .claude/skills/, declared as governed-skill units.
+- id: docker-allinone-images-skill
+  path: .claude/skills/whydah-docker-allinone-images/SKILL.md
+  kind: skill
+  intent: "Docker packaging tree under config/Docker — the three all-in-one images, the five per-service Dockerfiles, which variants are current vs. legacy, the supervisord process model, and the bundled CSV/JSON seed fixtures"
+  scope: project
+  audience: [agent]
+  validated: "2026-12-11"
+  triggers: [docker, dockerfile, supervisord, seed data, all-in-one image]
+  load_eligible: true
+  action_scope:
+    tools: [read]
+    paths: ["config/Docker/**"]
+
+- id: ecosystem-component-map-skill
+  path: .claude/skills/whydah-ecosystem-component-map/SKILL.md
+  kind: skill
+  intent: "Maps the stale README to the ~12-13 separate Whydah-* repos, their default ports, and their actual health-check paths (which diverge from the README in three cases)"
+  scope: project
+  audience: [agent]
+  validated: "2026-12-11"
+  triggers: [component map, ports, health check, which repo, ecosystem]
+  load_eligible: true
+  action_scope:
+    tools: [read]
+    paths: ["README.md", "scripts/getWhydahStatus.sh", "dev-quickstart/**"]
+
+- id: legacy-ec2-ops-scripts-skill
+  path: .claude/skills/whydah-legacy-ec2-ops-scripts/SKILL.md
+  kind: skill
+  intent: "The historical single-EC2-host, Upstart-based production deployment pattern — dead reference material, not a current ops runbook"
+  scope: project
+  audience: [agent]
+  validated: "2026-12-11"
+  triggers: [ec2, upstart, legacy ops, su_to, init.conf]
+  load_eligible: true
+  action_scope:
+    tools: [read]
+    paths: ["scripts/dev-test-server-scripts-automation-example/**", "dev-quickstart/upgradeAllToLatest.sh"]
+
+- id: multirepo-dev-quickstart-skill
+  path: .claude/skills/whydah-multirepo-dev-quickstart/SKILL.md
+  kind: skill
+  intent: "How to use dev-quickstart/*.sh to clone, build, pull and start the full multi-repo Whydah stack locally, including the directory-naming mismatch between getSource*.sh and pullRebaseFullWhydah.sh"
+  scope: project
+  audience: [agent]
+  validated: "2026-12-11"
+  triggers: [dev-quickstart, getSource, pullRebaseFullWhydah, bootstrap, multi-repo]
+  load_eligible: true
+  action_scope:
+    tools: [read, bash]
+    paths: ["dev-quickstart/**"]
+
+- id: kcp-manifest-maintenance-skill
+  path: .claude/skills/whydah-repo-kcp-manifest-maintenance/SKILL.md
+  kind: skill
+  intent: "How this repo's knowledge.yaml, knowledge.yaml.sig, .well-known/kcp.json, and sign-kcp.yml actually relate — which fields are consumed for trust vs. documentation-only"
+  scope: project
+  audience: [agent]
+  validated: "2026-12-11"
+  triggers: [knowledge.yaml, sign-kcp, signature, kcp manifest, content_hash]
+  load_eligible: true
+  action_scope:
+    tools: [read, edit]
+    paths: ["knowledge.yaml", "knowledge.yaml.sig", ".well-known/kcp.json", ".github/workflows/sign-kcp.yml"]
 
 # Serving Endpoint Binding (KCP SPEC v0.26 §3.12): authoritative manifest URL
 # and authorized MCP representative. Ignored by pre-0.26 verifiers.
