@@ -105,9 +105,9 @@ organizations.csv: #applicationId, organizationName
 `users.csv` content differs by image and signals the "minimal" vs
 "with-extensions" naming: `all-in-one-minimal-jdk9-snapshot-image` strips the
 sample users down to just `admin`; `all-in-one-with-extensions-minimal-jdk9-snapshot-image`
-adds six more (`erik.drolshammer`, `pit`, `atle`, `alm`, `ull`, `william`) on
-top of the base set. The standard login for every image's seeded `admin`
-user is `admin` / `whydahadmin`.
+adds ten more (`erik.drolshammer`, `miley.cyrus`, `joan`, `coolj`, `stokkd`,
+`pit`, `atle`, `alm`, `ull`, `william`) on top of the base set. The standard
+login for every image's seeded `admin` user is `admin` / `whydahadmin`.
 
 ## Things this skill deliberately does not cover
 

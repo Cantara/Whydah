@@ -1,6 +1,6 @@
 ---
 name: whydah-repo-kcp-manifest-maintenance
-description: Explains how this repo's knowledge.yaml (2 units, ed25519-signed), .well-known/kcp.json, and the sign-kcp.yml GitHub Actions workflow actually relate — including which fields are truly consumed for trust versus pure documentation. Use when editing README.md, CLAUDE.md, or knowledge.yaml in Cantara/Whydah, or when a push to knowledge.yaml doesn't produce the signature refresh you expected.
+description: Explains how this repo's knowledge.yaml (7 units: 2 doc units plus 5 kind:skill units for .claude/skills/*, ed25519-signed), .well-known/kcp.json, and the sign-kcp.yml GitHub Actions workflow actually relate — including which fields are truly consumed for trust versus pure documentation. Use when editing README.md, CLAUDE.md, or knowledge.yaml in Cantara/Whydah, or when a push to knowledge.yaml doesn't produce the signature refresh you expected.
 ---
 
 # Whydah KCP Manifest & Signing Mechanics
@@ -13,13 +13,24 @@ source at `/src/cantara/knowledge-context-protocol` (`cli/src/sign.ts`,
 
 ## The four files
 
-- `knowledge.yaml` — root manifest, `kcp_version: "0.26"`, 2 units:
-  - `readme` → `README.md`, `scope: global`, `hints.token_estimate: 3400`
-  - `claude` → `CLAUDE.md`, `scope: global`, `hints.token_estimate: 400`
-  - both `validated: "2026-03-15"` — neither file has changed since (README.md's
-    last edit is `6c4ece3`, 2023-04-19; CLAUDE.md's is `a049be1`, 2026-03-09), so
-    the dates still happen to be honest. They won't survive the next real edit —
-    see the checklist below.
+- `knowledge.yaml` — root manifest, `kcp_version: "0.26"`, 7 units:
+  - `readme` → `README.md`, `scope: global`, `hints.token_estimate: 3400`,
+    `validated: "2026-03-15"` — README.md's last actual edit is `6c4ece3`
+    (2023-04-19), so this date is still honest; it won't survive the next real
+    edit — see the checklist below.
+  - `claude` → `CLAUDE.md`, `scope: global`, `hints.token_estimate: 650`,
+    `validated: "2026-12-11"` — bumped in commit `0bed637` (same commit that
+    rewrote CLAUDE.md and added the five skill units below), matching
+    CLAUDE.md's actual last-edit date.
+  - five `kind: skill` units (`docker-allinone-images-skill`,
+    `ecosystem-component-map-skill`, `legacy-ec2-ops-scripts-skill`,
+    `multirepo-dev-quickstart-skill`, `kcp-manifest-maintenance-skill`), one per
+    file under `.claude/skills/*/SKILL.md`, each with `scope: project`,
+    `audience: [agent]`, `triggers`, `load_eligible: true`, and an
+    `action_scope.{tools,paths}` block — added in the same `0bed637` commit as
+    the procedural-plane units described in KCP SPEC §4.3a. Keep each skill
+    unit's `validated` date and `path` in sync with the real file if you rename
+    or move a skill.
 - `knowledge.yaml.sig` — detached signature, currently a **bare base64 string**
   (`NORlVKK...`), not a JSON object.
 - `.well-known/kcp.json` — discovery pointer, `"manifest": "/knowledge.yaml"`.
@@ -66,9 +77,15 @@ signing:
 ```
 
 Checked: neither `cli/src/validator.ts` nor `cli/src/render.ts` in the KCP CLI
-reference a `signing` key at all — the current spec (`SPEC.md`) has no `signing:`
-block either. This block is a human-facing pointer only (put there per the
-guide's step 10, "add a `signing:` block pointing at the key and `.sig` URLs").
+read a top-level `signing:` key shaped like this one at all. `SPEC.md` does define
+a `signing:` sub-block (§ `trust.content_integrity` sub-fields), but it's nested
+under `trust.content_integrity` with a different shape entirely (`enabled`,
+`method`, `verification_url`, `key_id`) — not this manifest's top-level
+`scheme`/`scope`/`public_key`/`signature` fields, and `render.ts` only acts on
+`trust.content_integrity.manifest_hash`, never on a `signing` sub-key. So this
+repo's `signing:` block matches neither the spec's current trust mechanism nor
+anything the CLI reads. This block is a human-facing pointer only (put there per
+the guide's step 10, "add a `signing:` block pointing at the key and `.sig` URLs").
 The actual trust path is: the separate `.sig` file + a *consumer's own*
 `trusted-keys.yaml` allowlist (outside this repo). Don't assume hand-editing
 `public_key`/`signature` here changes verification behavior anywhere — it's
@@ -112,9 +129,11 @@ the reusable workflow using the modern CLI, not a problem.
 
 ## Known existing drift (low priority, fix opportunistically)
 
-- `knowledge.yaml`'s top-level `updated: "2026-06-20"` is stale against the file's
-  actual last edit (`87d54d3`, 2026-07-14) — that commit changed the manifest but
-  never bumped `updated`.
+- `knowledge.yaml`'s top-level `updated:` field used to lag its actual last edit
+  (it sat at `"2026-06-20"` after commit `87d54d3`, 2026-07-14, which changed the
+  manifest but never bumped `updated`). Commit `0bed637` fixed this instance by
+  bumping `updated:` to `"2026-12-11"` to match that commit's own date — but
+  nothing *enforces* this, so check it isn't stale again before trusting it.
 - `.well-known/kcp.json` still says `"kcp_version": "0.11"`, never bumped since
   creation even though `knowledge.yaml` itself is now at `"0.26"`.
 

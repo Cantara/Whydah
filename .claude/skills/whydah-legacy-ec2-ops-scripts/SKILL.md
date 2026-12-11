@@ -104,12 +104,14 @@ UserAdminWebApp, OID-SSOLoginWebApp, SSOLoginWebApp, UserAdminService, Statistic
 OAuth2Service), restarts Postgres for CRMService's sake, restarts the other Cantara services
 on the box, then health-checks everything by curling each service's health endpoint in turn.
 There are **two near-duplicate copies** of this file in the repo:
-`scripts/dev-test-server-scripts-automation-example/_home_ec2-user/upgradeAllToLatest.sh`
-(captured from the live host, includes the other-Cantara-services restarts) and
 `dev-quickstart/upgradeAllToLatest.sh` (the one with the explicit "apache proxypass"
-comment, and the one served to the public from `raw.githubusercontent.com` — it's the one
-`bootstrapAndRunWhydah.sh`-style quickstart docs would point at). Treat both as the same
-historical pattern; don't treat one as more "current" than the other.
+comment and the header docstring, and also the one that restarts the other-Cantara
+services — `ConfigService`, `CS-Dashboard`, `JAU`, `JAU2`) and
+`scripts/dev-test-server-scripts-automation-example/_home_ec2-user/upgradeAllToLatest.sh`
+(captured from the live host — no header comment, no other-Cantara-services restarts,
+but a longer list of post-upgrade health checks: all 7 services instead of just the
+first 2). Treat both as the same historical pattern; don't treat one as more "current"
+than the other.
 
 ## Port map (legacy, host-level — do not reuse as current)
 

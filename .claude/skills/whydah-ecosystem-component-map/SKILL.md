@@ -15,14 +15,14 @@ in the frontmatter).
 
 ## 1. The README is the authoritative index, and it says so itself
 
-`README.md` line 20 literally says:
+`README.md` line 17 literally says:
 
 > Overview (Not really maintained and updated)
 
 Treat every specific claim in it as "probably still true in outline, verify before
 relying on it for anything load-bearing." Concretely stale, verified by reading the file:
 
-- The release log section (`README.md` ~line 29) says `Whydah 2.13 (2022-08) released` —
+- The release log section (`README.md` line 27) says `Whydah 2.13 (2022-08) released` —
   four-plus years stale as of this writing.
 - The README's own repo index is **incomplete**, not just outdated. It lists 12 repos
   (Core 5 + SDKs 3 + Extensions 4) plus TestWebApp = 13 total. It does **not** mention
